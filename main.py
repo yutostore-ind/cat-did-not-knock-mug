@@ -24,23 +24,23 @@ S = 2  # supersample factor
 SIZE = 1024
 W = H = SIZE * S
 
-WALL = (24, 74, 84)
-WALL_LIGHT = (34, 96, 106)
-WINDOW = (196, 226, 222)
+WALL = (32, 110, 122)
+WALL_LIGHT = (52, 138, 148)
+WINDOW = (214, 242, 240)
 WINDOW_FRAME = (240, 234, 214)
-TABLE = (146, 96, 58)
-TABLE_DARK = (112, 70, 40)
-TABLE_LINE = (124, 80, 46)
-SHADOW = (90, 56, 32)
-MUG_RED = (206, 48, 52)
+TABLE = (196, 138, 88)
+TABLE_DARK = (156, 104, 62)
+TABLE_LINE = (172, 118, 72)
+SHADOW = (150, 100, 60)
+MUG_RED = (228, 56, 60)
 MUG_DARK = (164, 34, 40)
 MUG_RIM = (246, 238, 226)
-COFFEE = (74, 40, 20)
-COFFEE_LIGHT = (122, 74, 38)
-FUR = (240, 144, 48)
+COFFEE = (96, 52, 24)
+COFFEE_LIGHT = (150, 96, 50)
+FUR = (252, 158, 52)
 FUR_DARK = (208, 108, 30)
 FUR_STRIPE = (196, 96, 26)
-CREAM = (253, 240, 216)
+CREAM = (255, 246, 228)
 PINK = (246, 170, 186)
 NOSE = (232, 110, 138)
 WHITE = (255, 255, 255)
@@ -55,13 +55,14 @@ class Canvas:
         self.rows = [bytearray(bytes(color) * W) for _ in range(H)]
 
     def span(self, y, x0, x1, color):
-        y = int(round(y * S))
-        if y < 0 or y >= H:
-            return
         a = max(0, int(round(x0 * S)))
         b = min(W, int(round(x1 * S)))
-        if b > a:
-            self.rows[y][a * 3:b * 3] = bytes(color) * (b - a)
+        if b <= a:
+            return
+        seg = bytes(color) * (b - a)
+        for yy in range(int(round(y * S)), int(round((y + 1) * S))):
+            if 0 <= yy < H:
+                self.rows[yy][a * 3:b * 3] = seg
 
     def rect(self, x0, y0, x1, y1, color):
         for y in range(int(y0), int(y1)):
@@ -167,9 +168,6 @@ def draw():
     cv.polygon([(428, 838), (446, 842), (470, 876), (438, 878)], COFFEE)
 
     # Pawprint trail: from the spill, curving to the cat's feet.
-    pawprint(cv, 545, 902, 0.95, COFFEE)
-    pawprint(cv, 625, 928, 0.9, COFFEE)
-    pawprint(cv, 690, 905, 0.85, COFFEE_LIGHT)
 
     # ---- The cat, sitting bolt upright, right of centre. ----
     # Tail curled around the left side, tip resting near the pawprints.
@@ -189,15 +187,15 @@ def draw():
     cv.ellipse(658, 940, 46, 26, CREAM)
     cv.ellipse(640, 932, 20, 13, COFFEE_LIGHT)  # stained toes
     # Raised front paw (viewer right): the "who, me?" wave.
-    cv.thick_line(805, 745, 878, 600, 34, FUR)
-    cv.circle(888, 575, 52, FUR)
-    cv.ellipse(888, 588, 30, 24, PINK)  # main pad
-    for dx, dy in ((-34, -30), (-12, -42), (12, -42), (34, -30)):
-        cv.ellipse(888 + dx, 575 + dy, 11, 14, PINK)  # toe beans
-    cv.ellipse(862, 612, 17, 12, COFFEE)  # coffee on the raised paw
+    cv.thick_line(805, 745, 892, 585, 38, FUR)
+    cv.circle(905, 552, 62, FUR)
+    cv.ellipse(905, 568, 36, 28, PINK)  # main pad
+    for dx, dy in ((-40, -36), (-14, -50), (14, -50), (40, -36)):
+        cv.ellipse(905 + dx, 552 + dy, 13, 16, PINK)  # toe beans
+    cv.ellipse(874, 598, 20, 14, COFFEE)  # coffee on the raised paw
     # A drip falling from the raised paw.
-    cv.polygon([(862, 626), (874, 626), (868, 652)], COFFEE)
-    cv.circle(868, 662, 7, COFFEE)
+    cv.polygon([(866, 614), (882, 614), (874, 646)], COFFEE)
+    cv.circle(874, 658, 8, COFFEE)
 
     # Head.
     cv.polygon([(632, 372), (612, 238), (712, 312)], FUR)   # left ear
@@ -231,7 +229,12 @@ def draw():
     # Whiskers.
     for dy, tilt in ((-16, -14), (2, 0), (20, 14)):
         cv.thick_line(656, 512 + dy, 540, 512 + dy + tilt, 3.5, WHITE)
-        cv.thick_line(808, 512 + dy, 924, 512 + dy + tilt, 3.5, WHITE)
+        cv.thick_line(808, 512 + dy, 892, 512 + dy + tilt, 3.5, WHITE)
+    # Pawprint trail in the foreground, drawn last so it stays readable:
+    # from the spill, curving across the table to the cat's planted paw.
+    pawprint(cv, 452, 938, 1.05, COFFEE)
+    pawprint(cv, 548, 964, 1.0, COFFEE)
+    pawprint(cv, 632, 952, 0.95, COFFEE)
     return cv
 
 
